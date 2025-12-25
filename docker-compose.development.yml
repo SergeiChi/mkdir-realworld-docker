@@ -1,0 +1,18 @@
+services:
+  nginx:
+    volumes:
+      - ./frontend/nginx/nginx.conf.dev:/etc/nginx/conf.d/default.conf
+
+  api:
+    command: npm run dev
+    volumes:
+      - ./api/src:/usr/src/app/src
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    command: npm run start
+    volumes:
+      - ./frontend:/usr/src/app         
+      - /usr/src/app/node_modules       

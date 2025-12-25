@@ -1,0 +1,40 @@
+services:
+  
+  api_db:
+    image: mongo:latest
+    container_name: realworld-docker-api-db
+    volumes:
+      - mongodb_api:/data/db
+
+  
+  api:
+    build: ./api
+    depends_on:
+      - api_db
+    environment:
+      - PORT=3000
+      - MONGO_URL=mongodb://api_db:27017/api
+
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    command: npm run start
+    volumes:
+      - ./frontend/src:/usr/src/app/src
+      
+      - /usr/src/app/node_modules 
+    stdin_open: true
+    tty: true       
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "80:80"
+    depends_on: 
+      - frontend
+      - api
+
+volumes:
+  mongodb_api:
